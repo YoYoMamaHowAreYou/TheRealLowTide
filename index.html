@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Low Tide 🌊</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#023047">
+<link rel="apple-touch-icon" href="logo.png">
+
+<style>
+:root{
+  --bg1:#a8edea;
+  --bg2:#fbc2eb;
+}
+
+body{
+  margin:0; padding:0;
+  min-height:100vh;
+  font-family:'Comic Neue','Shadows Into Light',cursive,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  background-size:400% 400%;
+  display:flex; justify-content:center; align-items:flex-start;
+  transition:background 2s ease-in-out;
+  color:#023047;
+}
+
+.card{
+  background:rgba(255,250,240,0.95);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:6px 6px 0 #8ecae6;
+  width:90%; max-width:700px;
+  margin:20px 0;
+  box-sizing: border-box;
+}
+
+h1,h2{
+  margin:8px 0;
+  text-align:center;
+  font-family:'Shadows Into Light';
+}
+
+input,textarea,button{
+  width:100%;
+  box-sizing:border-box;
+  padding:12px; 
+  margin:8px 0;
+  border-radius:20px; 
+  border:2px dashed #a2d2ff;
+  background:#fff;
+  font-family:'Comic Neue',cursive;
+}
+
+button{
+  cursor:pointer;
+  font-weight:bold;
+  background:#caf0f8;
+  border-color:#90e0ef;
+  transition:transform 0.2s, background 0.2s;
+}
+
+button:hover{
+  transform:scale(1.03) rotate(-1deg); 
+  background:#90e0ef;
+}
+
+#chat-container{
+  display:none;
+  flex-direction: column;
+  align-items: stretch; /* stretch elements to full width */
+  width:100%;
+}
+
+#messages{
+  width:100%; 
+  max-height:300px; 
+  overflow-y:auto;
+  border:3px dashed #a2d2ff; 
+  border-radius:16px;
+  background:rgba(253,246,240,0.95);
+  display:flex; 
+  flex-direction:column; 
+  font-family:monospace; 
+  font-size:0.9em;
+  padding:10px;
+  margin-bottom:8px;
+  box-sizing: border-box;
+}
+
+.message{
+  margin-bottom:6px;
+  padding:8px;
+  border-radius:12px;
+  background:#e0f7fa;
+  box-shadow:2px 2px 0 #8ecae6;
+  max-width:90%;
+  word-wrap:break-word;
+  color:#023047;
+}
+
+.message .meta{
+  font-size:0.75em;
+  opacity:0.7;
+  margin-bottom:4px;
+}
+
+#prompt{
+  margin-bottom:6px;
+  text-align:center;
+  font-style:italic;
+}
+
+#message-input{
+  width:100%;
+  resize: vertical;
+}
+
+#chat-container > div[style*="display:flex; gap:8px"]{
+  display:flex;
+  gap:8px;
+  flex-wrap: wrap;
+  justify-content:flex-start;
+}
+
+#happiness-meter{
+  width:100%;
+  height:24px;
+  background:#fff;
+  border:2px dashed #a2d2ff;
+  border-radius:12px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  margin-top:10px;
+}
+
+#happiness-bar{
+  height:100%;
+  width:50%;
+  background:linear-gradient(90deg,#ffc8dd,#bde0fe);
+  transition:width 0.5s ease;
+}
+
+#tide-notes{
+  width:100%;
+  margin-top:12px;
+  padding:10px;
+  border:2px dashed #90e0ef;
+  border-radius:12px;
+  background:#fff8f8;
+  text-align:center;
+  font-family:'Comic Neue';
+  display:flex; 
+  flex-direction:column; 
+  gap:6px;
+}
+
+.floating-btn-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 999;
+}
+
+.floating-btn {
+  padding: 14px 20px;
+  border-radius: 50px;
+  font-size: 1em;
+  width: auto;
+  max-width: 200px;
+  white-space: nowrap;
+}
+
+#overlay{
+  display:none;
+  position:fixed;
+  top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.3);
+  z-index:998;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  z-index:999;
+  background:#fff;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:6px 6px 0 #8ecae6;
+  width:90%;
+  max-width:400px;
+  box-sizing: border-box;
+}
+
+.small{
+  font-size:0.85em;
+}
+
+#poll-modal button, #tide-notes button{
+  width:auto;
+  display:inline-block;
+  margin:4px 4px 4px 0;
+  padding:6px 12px;
+  border-radius:12px;
+  font-size:0.9em;
+}
+/* MOD PANEL */
+#mod-panel input, 
+#mod-panel button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#mod-panel button {
+  margin-top: 6px;
+  background: #ffccd5;
+  border-color: #ff9aa2;
+}
+
+#mod-panel button:hover {
+  background: #ff9aa2;
+  transform: scale(1.03) rotate(-1deg);
+}
+
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Shadows+Into+Light&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.42.3/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3.2.0/dist/email.min.js"></script>
+</head>
+
+<body>
+<!-- LOGIN -->
+<div class="card" id="login-card">
+  <h1>Low Tide 🌊</h1>
+  <input id="login-username" placeholder="Username">
+  <input id="login-password" placeholder="Password" type="password">
+  <button onclick="enterChat()">Dive In</button>
+</div>
+<div class="floating-btn-container">
+  <button class="floating-btn" onclick="openBottleModal()">🌊 Bottle</button>
+  <button class="floating-btn" onclick="openPollModal()">📊 Poll</button>
+</div>
+
+<!-- CHAT -->
+<div class="card" id="chat-container">
+  <h2>Lo-Fi Tide Chat</h2>
+  <div id="prompt"></div>
+  <div id="messages"></div>
+  <textarea id="message-input" rows="2" placeholder="Drop a chill thought..."></textarea>
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <button onclick="sendMessage()">Send</button>
+    <button class="floating-btn" onclick="openBottleModal()">🌊 Bottle</button>
+    <button class="floating-btn" style="right:120px;" onclick="openPollModal()">📊 Poll</button>
+  </div>
+  <div id="happiness-meter"><div id="happiness-bar"></div></div>
+  <div id="tide-notes"></div>
+  <button onclick="showRules()">Rules</button>
+  <button onclick="logout()">Leave</button>
+</div>
+
+<!-- MOD PANEL -->
+<div class="card" id="mod-panel" style="display:none;">
+  <h2>Mod Panel 🦀</h2>
+  <input id="ban-input" placeholder="Username to ban">
+  <button onclick="permaBan()">Perma-Ban</button>
+  <div id="banned-display" class="small" style="margin-top:8px;"></div>
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay"></div>
+
+<!-- BOTTLE MODAL -->
+<div class="modal" id="bottle-modal">
+  <h2>Message in a Bottle</h2>
+  <textarea id="bottle-text" rows="4" placeholder="Write something supportive..."></textarea>
+  <button onclick="sendBottle()">Send</button>
+  <button onclick="closeBottleModal()">Cancel</button>
+  <div id="bottle-msg" class="small"></div>
+</div>
+
+<!-- POLL MODAL -->
+<div class="modal" id="poll-modal">
+  <h2>Create Poll</h2>
+  <input id="poll-question" placeholder="Question">
+  <input id="poll-options" placeholder="Options (comma separated)">
+  <button onclick="submitPoll()">Create</button>
+  <button onclick="closePollModal()">Cancel</button>
+  <div id="poll-msg" class="small"></div>
+</div>
+
+<!-- RULES MODAL -->
+<div class="modal" id="rules-card">
+  <h2>Community Rules</h2>
+  <ul style="text-align:left;">
+    <li>Be kind & respectful at all times.</li>
+    <li>No toxicity or harassment.</li>
+    <li>Predatory behavior = instant permaban.</li>
+    <li>Moderator decisions are final.</li>
+  </ul>
+  <button onclick="hideRules()">Back</button>
+</div>
+
+<script>
+/* CONFIG */
+const SUPABASE_URL = "https://tuuaxhlorxlvjwhjlxxe.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1dWF4aGxvcnhsdmp3aGpseHhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MjE2MDEsImV4cCI6MjA3NTI5NzYwMX0.HjJq1QA6fPVypPOVuzSSrMz4ycd3V2ocmVGqfxFVHDs";
+const MOD_EMAILS = ["swarup.kadam17@gmail.com","agarwalpahal5@gmail.com","diya.thanuj@gmail.com","bandyopadhyay.aaroosh@gmail.com"];
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+if(window.emailjs) emailjs.init("kF8oBzDIb2iJYuHVs");
+
+/* STATE */
+let username=null, isModerator=false, bannedUsers=[], toxicCount={}, polls=[];
+
+/* BAD WORDS */
+const BASE_BAD = ["fuck","shit","bitch","asshole","damn","idiot","moron","stupid","loser","dumb","hate","trash"];
+function normalizeToken(tok){let s=tok.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"");s=s.replace(/0/g,'o').replace(/1/g,'i').replace(/@/g,'a').replace(/5/g,'s').replace(/!/g,'i').replace(/3/g,'e');s=s.replace(/[^a-z]/g,'');s=s.replace(/(.)\1{2,}/g,'$1$1');return s;}
+function tokenIsBad(tok){const n=normalizeToken(tok);return BASE_BAD.some(b=>n===b||n.includes(b));}
+function censorMessage(text){return (text.match(/\S+|\s+/g)||[]).map(p=>{if(/\S/.test(p)&&/[a-z0-9]/i.test(p)&&tokenIsBad(p))return '****';return p;}).join('');}
+function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* LOGIN */
+function enterChat(){
+  const u=document.getElementById('login-username').value.trim();
+  const p=document.getElementById('login-password').value.trim();
+  if(!u||!p)return alert("Username & password required.");
+  username=u;
+  isModerator=MOD_EMAILS.includes(username);
+  document.getElementById('login-card').style.display='none';
+  document.getElementById('chat-container').style.display='flex';
+  if(isModerator) document.getElementById('mod-panel').style.display='block';
+  pickPrompt();
+  loadMessages();
+  fetchAndDeliverBottle();
+  setInterval(()=>{computeMoodAndDrift();fetchAndDeliverBottle();pickPrompt();},20000);
+  renderPolls();
+}
+
+/* MESSAGES */
+async function loadMessages(){
+  const {data,error}=await supabaseClient.from('messages').select('*').order('created_at',{ascending:true});
+  if(error) return console.error(error);
+  data.forEach(m=>displayChatBubble(m.sender,m.content));
+}
+function displayChatBubble(sender,content){
+  const container=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='message';
+  div.innerHTML=`<div class="small meta">${escapeHtml(sender)}</div><div>${escapeHtml(content)}</div>`;
+  container.appendChild(div);
+  container.scrollTop=container.scrollHeight;
+}
+async function sendMessage(){
+  const raw=document.getElementById('message-input').value.trim();
+  if(!raw) return;
+  const cens=censorMessage(raw);
+  if(bannedUsers.includes(username)) return alert("You are banned.");
+  await supabaseClient.from('messages').insert([{sender:username,content:cens}]);
+  displayChatBubble(username,cens);
+  document.getElementById('message-input').value='';
+  if(tokenIsBad(raw)){
+    toxicCount[username]=(toxicCount[username]||0)+1;
+    if(toxicCount[username]>=5){notifyModsToxic(username);toxicCount[username]=0;}
+  }
+}
+
+/* REAL-TIME CHAT */
+const messageChannel = supabaseClient
+  .channel('public:messages')
+  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, payload => {
+    const m = payload.new;
+    // Only display if it wasn't sent by this user (we already display own messages)
+    if (m.sender !== username) displayChatBubble(m.sender, m.content);
+  })
+  .subscribe();
+
+
+/* TOXICITY ALERT */
+function notifyModsToxic(user){
+  MOD_EMAILS.forEach(e=>{
+    emailjs.send("service_l7avq2v","Auto-Reply",{to_email:e,user:user})
+    .then(()=>console.log("Mod notified"));
+  });
+}
+
+/* BANNING */
+async function permaBan(){
+  if(!isModerator)return alert("Only mods can ban.");
+  const t=document.getElementById('ban-input').value.trim();
+  if(!t)return;
+  await supabaseClient.from('banned_users').insert([{email:t}]);
+  bannedUsers.push(t);
+  document.getElementById('banned-display').textContent="Banned: "+bannedUsers.join(', ');
+}
+async function refreshBanned(){
+  const {data,error}=await supabaseClient.from('banned_users').select('*');
+  if(error) return console.error(error);
+  bannedUsers=data.map(r=>r.email);
+  document.getElementById('banned-display').textContent="Banned: "+bannedUsers.join(', ');
+}
+
+/* PROMPTS */
+const PROMPTS=["Share something nice!","How's your day?","Send positive vibes 🌊","Give a tip to a friend","Say hi to someone new"];
+function pickPrompt(){document.getElementById('prompt').textContent="Prompt: "+PROMPTS[Math.floor(Math.random()*PROMPTS.length)];}
+
+/* MOOD */
+async function computeMoodAndDrift(){
+  const {data}=await supabaseClient.from('messages').select('content').order('created_at',{ascending:false}).limit(30);
+  let score=50;
+  if(data) data.forEach(m=>{
+    const t=(m.content||'').toLowerCase();
+    ["love","happy","good","nice","great","thank"].forEach(p=>{if(t.includes(p))score+=3;});
+    ["hate","sad","angry","sucks","mad"].forEach(n=>{if(t.includes(n))score-=3;});
+  });
+  score=Math.min(Math.max(score,0),100);
+  const g1=score>=70?'#d4fc79':score>=50?'#a8edea':score>=30?'#cfd9df':'#7f8fa6';
+  const g2=score>=70?'#96e6a1':score>=50?'#fbc2eb':score>=30?'#e2ebf0':'#9aa7b2';
+  document.documentElement.style.setProperty('--bg1',g1);
+  document.documentElement.style.setProperty('--bg2',g2);
+  document.getElementById('happiness-bar').style.width=score+'%';
+  updateTideNotes(score);
+}
+function updateTideNotes(score){
+  const div=document.getElementById('tide-notes');
+  div.innerHTML='';
+  const count=1+Math.floor(score/25);
+  const msgs=["Take a deep breath — you’re okay.","You're doing more than you think.","Small waves carry big healing.","You matter. Even quietly.","Chill moments are powerful."];
+  for(let i=0;i<count;i++){
+    const d=document.createElement('div');d.textContent=msgs[Math.floor(Math.random()*msgs.length)];div.appendChild(d);
+  }
+}
+
+/* BOTTLE */
+async function sendBottleToDB(msg){
+  const since=new Date(Date.now()-24*3600*1000).toISOString();
+  const {data}=await supabaseClient.from('bottles').select('id').eq('sender',username).gte('created_at',since);
+  if(data.length>0)return false;
+  await supabaseClient.from('bottles').insert([{sender:username,message:msg}]);
+  return true;
+}
+async function fetchAndDeliverBottle(){
+  const {data}=await supabaseClient.from('bottles').select('*').neq('sender',username).order('created_at',{ascending:true}).limit(1);
+  if(!data||data.length===0)return;
+  const b=data[0];showBottleNotification(b.message);
+  await supabaseClient.from('bottles').delete().eq('id',b.id);
+}
+function openBottleModal(){document.getElementById('overlay').style.display='block';document.getElementById('bottle-modal').style.display='block';document.getElementById('bottle-msg').textContent='';}
+function closeBottleModal(){document.getElementById('overlay').style.display='none';document.getElementById('bottle-modal').style.display='none';}
+async function sendBottle(){const msg=document.getElementById('bottle-text').value.trim();if(!msg)return document.getElementById('bottle-msg').textContent='Type something first.';const ok=await sendBottleToDB(msg);document.getElementById('bottle-msg').textContent=ok?'Bottle sent 🌊':'Already sent today.';if(ok)setTimeout(closeBottleModal,1200); }
+function showBottleNotification(msg){const div=document.getElementById('tide-notes');const el=document.createElement('div');el.className='small';el.textContent=`A bottle arrived: "${msg}"`;div.prepend(el);setTimeout(()=>{el.style.transition='opacity 1.5s';el.style.opacity='0';setTimeout(()=>el.remove(),1500);},20000);}
+
+/* POLLS */
+function openPollModal(){document.getElementById('overlay').style.display='block';document.getElementById('poll-modal').style.display='block';document.getElementById('poll-msg').textContent='';}
+function closePollModal(){document.getElementById('overlay').style.display='none';document.getElementById('poll-modal').style.display='none';}
+function submitPoll(){
+  const q=document.getElementById('poll-question').value.trim();
+  const opts=document.getElementById('poll-options').value.trim();
+  if(!q||!opts)return document.getElementById('poll-msg').textContent='Enter question & options.';
+  const options=opts.split(',').map(s=>s.trim()).filter(s=>s);
+  polls.push({question:q,options,votes:options.map(()=>0)});
+  renderPolls();
+  closePollModal();
+}
+function renderPolls(){
+  const div=document.getElementById('tide-notes');
+  const pollsDiv=document.createElement('div');pollsDiv.style.marginTop='6px';
+  polls.forEach((p,i)=>{
+    const pd=document.createElement('div');
+    pd.innerHTML=`<b>${p.question}</b>`;
+    p.options.forEach((o,j)=>{
+      const btn=document.createElement('button');btn.textContent=`${o} (${p.votes[j]})`;
+      btn.onclick=()=>{p.votes[j]++;renderPolls();};
+      pd.appendChild(btn);
+    });
+    pollsDiv.appendChild(pd);
+  });
+  div.appendChild(pollsDiv);
+}
+
+/* RULES */
+function showRules(){document.getElementById('overlay').style.display='block';document.getElementById('rules-card').style.display='block';}
+function hideRules(){document.getElementById('overlay').style.display='none';document.getElementById('rules-card').style.display='none';}
+
+/* LOGOUT */
+function logout(){username=null;document.getElementById('chat-container').style.display='none';document.getElementById('login-card').style.display='block';}
+
+/* INIT */
+(async()=>{await refreshBanned();})();
+</script>
+</body>
+</html>
